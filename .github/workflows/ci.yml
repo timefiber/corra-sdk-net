@@ -52,7 +52,7 @@ jobs:
         run: dotnet test Corra.sln -c Release --no-build --logger "trx;LogFileName=results.trx"
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-results-${{ matrix.os }}
           path: "**/TestResults/*.trx"
@@ -82,7 +82,7 @@ jobs:
             grep -q '<icon>icon.png</icon>' <<<"$nuspec"
             grep -q "<repository type=\"git\" url=\"https://github.com/[^\"]*\" commit=\"${GITHUB_SHA}\"" <<<"$nuspec"
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: packages
           path: artifacts/*
