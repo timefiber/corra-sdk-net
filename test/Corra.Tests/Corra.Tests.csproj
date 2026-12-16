@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>Corra.Tests</RootNamespace>
+    <NoWarn>$(NoWarn);CS1591;xUnit1031</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="8.0.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The shared per-code exception names (sdkregen error-names.json): the generator's input and this suite's fixture. -->
+    <None Include="../../generator/error-names.json" Link="Fixtures/error-names.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Corra.Core/Corra.Core.csproj" />
+    <ProjectReference Include="../../src/Corra.Intelligence/Corra.Intelligence.csproj" />
+    <ProjectReference Include="../../src/Corra.DataWarehouse/Corra.DataWarehouse.csproj" />
+    <ProjectReference Include="../../src/Corra.DBaaS/Corra.DBaaS.csproj" />
+    <ProjectReference Include="../../src/Corra.Extensions.NETCore.Setup/Corra.Extensions.NETCore.Setup.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,40 @@
+{
+  "metadata": [
+    {
+      "src": [
+        {
+          "src": "../src",
+          "files": [
+            "Corra.Core/Corra.Core.csproj",
+            "Corra.Intelligence/Corra.Intelligence.csproj",
+            "Corra.DataWarehouse/Corra.DataWarehouse.csproj",
+            "Corra.DBaaS/Corra.DBaaS.csproj",
+            "Corra.Extensions.NETCore.Setup/Corra.Extensions.NETCore.Setup.csproj"
+          ]
+        }
+      ],
+      "dest": "api",
+      "properties": { "TargetFramework": "net8.0" },
+      "filter": "filterConfig.yml",
+      "namespaceLayout": "nested",
+      "memberLayout": "samePage"
+    }
+  ],
+  "build": {
+    "content": [
+      { "files": [ "api/**.yml", "api/index.md" ] },
+      { "files": [ "index.md", "toc.yml" ] }
+    ],
+    "resource": [ { "files": [ "images/**" ] } ],
+    "output": "_site",
+    "template": [ "default", "modern" ],
+    "globalMetadata": {
+      "_appName": "Corra SDK for .NET",
+      "_appTitle": "Corra SDK for .NET API Reference",
+      "_appFooter": "Corra SDK for .NET. Copyright Timefiber Co. Nigeria Limited.",
+      "_enableSearch": true,
+      "_disableContribution": true,
+      "_disableNewTab": true
+    }
+  }
+}

@@ -1,0 +1,115 @@
+name: Release
+
+# Publishes all Corra.* packages to nuget.org when a tag vX.Y.Z is pushed.
+# Authentication: NuGet trusted publishing (GitHub OIDC -> short-lived API key via NuGet/login).
+# The nuget.org trusted publishing policy names: owner timefiber, repository corra-sdk-net,
+# workflow file release.yml, environment nuget. No long-lived API key is stored.
+# Fallback only if trusted publishing is unavailable: an environment secret NUGET_API_KEY
+# (see RELEASING.md) used in place of steps.login.outputs.NUGET_API_KEY.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+jobs:
+  build:
+    name: Build, test and pack
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write      # build provenance attestation
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Tag matches CorraSdkVersion
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's:.*<CorraSdkVersion>\(.*\)</CorraSdkVersion>.*:\1:p' Directory.Build.props)
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match CorraSdkVersion ${version} in Directory.Build.props"
+            exit 1
+          fi
+      - run: dotnet restore Corra.sln
+      - run: dotnet build Corra.sln -c Release --no-restore
+      - run: dotnet test Corra.sln -c Release --no-build
+      - run: dotnet pack Corra.sln -c Release --no-build -o artifacts
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            artifacts/*.nupkg
+            artifacts/*.snupkg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: artifacts/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish to nuget.org
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: nuget
+      url: https://www.nuget.org/profiles/${{ vars.NUGET_USER }}
+    permissions:
+      id-token: write      # NuGet trusted publishing (OIDC)
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: artifacts
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: NuGet login (trusted publishing)
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+      # Pushing a .nupkg also pushes the matching .snupkg from the same folder.
+      - name: Push packages
+        run: >
+          dotnet nuget push "artifacts/*.nupkg"
+          --api-key "${{ steps.login.outputs.NUGET_API_KEY }}"
+          --source https://api.nuget.org/v3/index.json
+          --skip-duplicate
+
+  github-release:
+    name: GitHub release
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: artifacts
+      - name: Create release with the packages attached
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "${GITHUB_REF_NAME}"
+          --repo "${GITHUB_REPOSITORY}"
+          --title "Corra SDK for .NET ${GITHUB_REF_NAME#v}"
+          --notes "See CHANGELOG.md. Packages: https://www.nuget.org/packages?q=owner%3A${{ vars.NUGET_USER }}"
+          --verify-tag
+          artifacts/*

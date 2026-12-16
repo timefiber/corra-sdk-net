@@ -1,0 +1,90 @@
+# Waiters for the products whose contract does not declare them (x-corra-waiters): Corra Data Warehouse and
+# Corra Intelligence. The same set, states and timings as the Python and Java SDKs (sdkregen BRIEF item 7).
+# The generator checks every state named here against the contract (enum, boolean, or the backticked values its
+# description lists) and fails when one is not there. Corra DBaaS waiters come from its contract's x-corra-waiters.
+#
+# acceptors are read in order; the first that matches decides (success or failure); none: poll again.
+DataWarehouse:
+  - name: UploadLoaded
+    operation: GetUpload
+    description: >-
+      Waits until Corra Data Warehouse has loaded an uploaded file (load.status loaded). A load that is held (its
+      columns changed; a person decides in Corra Data Warehouse) or failed, or an upload that was aborted or expired,
+      ends the wait with CorraWaiterException.
+    poll_interval_seconds: 5
+    max_poll_interval_seconds: 30
+    max_wait_seconds: 1800
+    acceptors:
+      - {pointer: /status, values: [aborted, expired], state: failure}
+      - {pointer: /load/status, values: [loaded], state: success}
+      - {pointer: /load/status, values: [held, failed], state: failure}
+  - name: UploadCompleted
+    operation: GetUpload
+    description: >-
+      Waits until an upload is complete (status uploaded), for example one another process is sending. An aborted
+      or expired upload ends the wait with CorraWaiterException.
+    poll_interval_seconds: 5
+    max_poll_interval_seconds: 30
+    max_wait_seconds: 3600
+    acceptors:
+      - {pointer: /status, values: [uploaded], state: success}
+      - {pointer: /status, values: [aborted, expired], state: failure}
+  - name: PipelineRunComplete
+    operation: GetPipelineRun
+    description: >-
+      Waits until a pipeline run (StartPipelineRun; GetPipelineOperation's result names the run) has succeeded.
+      A run that failed, whose upstream failed, that was cancelled or skipped ends the wait with
+      CorraWaiterException.
+    poll_interval_seconds: 10
+    max_poll_interval_seconds: 60
+    max_wait_seconds: 10800
+    acceptors:
+      - {pointer: /status, values: [succeeded], state: success}
+      - {pointer: /status, values: [failed, upstream_failed, cancelled, skipped], state: failure}
+Intelligence:
+  - name: AnalysisRunComplete
+    operation: GetAnalysisRun
+    description: >-
+      Waits until an analysis run (StartChartAnalysis, StartDashboardAnalysis) is complete; its findings are then
+      on the answer. A failed or cancelled run ends the wait with CorraWaiterException.
+    poll_interval_seconds: 3
+    max_poll_interval_seconds: 20
+    max_wait_seconds: 900
+    acceptors:
+      - {pointer: /status, values: [complete], state: success}
+      - {pointer: /status, values: [failed, cancelled], state: failure}
+  - name: DiscoveryRunComplete
+    operation: GetDiscoveryRun
+    description: >-
+      Waits until a data source discovery or rediscovery run has finished: completed, or reviewing (its model
+      waits for a person's review in Corra). A run that failed, was cancelled or needs a person's answer
+      (awaiting_input) ends the wait with CorraWaiterException.
+    poll_interval_seconds: 10
+    max_poll_interval_seconds: 60
+    max_wait_seconds: 10800
+    acceptors:
+      - {pointer: /status, values: [completed, reviewing], state: success}
+      - {pointer: /status, values: [failed, cancelled, awaiting_input], state: failure}
+  - name: AnswerInsightsReady
+    operation: GetAnswerInsights
+    description: >-
+      Waits until the Insights Agent's narrative and follow-up questions for an answer have settled (ready, or
+      unavailable when none could be written: then Insights is null).
+    poll_interval_seconds: 2
+    max_poll_interval_seconds: 10
+    max_wait_seconds: 600
+    acceptors:
+      - {pointer: /ready, values: ["true"], state: success}
+      - {pointer: /unavailable, values: ["true"], state: success}
+  - name: ScheduledAnalysisRunComplete
+    operation: GetScheduledAnalysisRun
+    description: >-
+      Waits until a scheduled analysis run (RunScheduledAnalysis, or a scheduled occurrence) has finished: completed,
+      or no_change when nothing moved. A run that failed, was blocked, skipped or cancelled ends the wait with
+      CorraWaiterException.
+    poll_interval_seconds: 10
+    max_poll_interval_seconds: 60
+    max_wait_seconds: 10800
+    acceptors:
+      - {pointer: /status, values: [completed, no_change], state: success}
+      - {pointer: /status, values: [failed, blocked, skipped, cancelled], state: failure}

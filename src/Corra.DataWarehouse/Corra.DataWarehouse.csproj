@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Corra.DataWarehouse</AssemblyName>
+    <RootNamespace>Corra.DataWarehouse</RootNamespace>
+    <PackageId>Corra.DataWarehouse</PackageId>
+    <Description>Corra Data Warehouse: upload CSV files to a secure file drop (multipart, parallel, resumable) and follow each load. Part of the Corra SDK for .NET.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Corra.Core/Corra.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Corra.Tests" />
+  </ItemGroup>
+</Project>

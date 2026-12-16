@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+jobs:
+  generated-code:
+    name: Generated code matches the contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r generator/requirements.txt
+      - run: python generator/generate.py --check
+
+  build-test:
+    name: Build and test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Restore
+        run: dotnet restore Corra.sln
+      # Libraries build for net8.0 and netstandard2.0; warnings are errors.
+      - name: Build (net8.0 + netstandard2.0)
+        run: dotnet build Corra.sln -c Release --no-restore
+      - name: Test (net8.0)
+        run: dotnet test Corra.sln -c Release --no-build --logger "trx;LogFileName=results.trx"
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.os }}
+          path: "**/TestResults/*.trx"
+          if-no-files-found: ignore
+
+  pack:
+    name: Pack check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet pack Corra.sln -c Release -o artifacts
+      - name: Check every package has symbols, README, icon, licence and repository commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          for id in Corra.Core Corra.Intelligence Corra.DataWarehouse Corra.DBaaS Corra.Extensions.NETCore.Setup; do
+            nupkg=$(ls artifacts/$id.[0-9]*.nupkg)
+            ls artifacts/$id.[0-9]*.snupkg >/dev/null
+            nuspec=$(unzip -p "$nupkg" "$id.nuspec")
+            grep -q '<license type="expression">Apache-2.0</license>' <<<"$nuspec"
+            grep -q '<readme>README.md</readme>' <<<"$nuspec"
+            grep -q '<icon>icon.png</icon>' <<<"$nuspec"
+            grep -q "<repository type=\"git\" url=\"https://github.com/[^\"]*\" commit=\"${GITHUB_SHA}\"" <<<"$nuspec"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: artifacts/*

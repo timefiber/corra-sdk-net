@@ -1,0 +1,56 @@
+<Project>
+  <!-- Shared settings for every Corra SDK for .NET project. -->
+  <PropertyGroup>
+    <CorraSdkVersion>1.0.0</CorraSdkVersion>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <Authors>Timefiber</Authors>
+    <Company>Timefiber</Company>
+    <Copyright>Copyright Timefiber Co. Nigeria Limited</Copyright>
+    <Product>Corra SDK for .NET</Product>
+    <NeutralLanguage>en-GB</NeutralLanguage>
+    <!-- The public source repository: the ONE place to change it (packages, SourceLink, README links follow). -->
+    <CorraRepositoryUrl>https://github.com/timefiber/corra-sdk-net</CorraRepositoryUrl>
+    <RepositoryUrl>$(CorraRepositoryUrl)</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+
+  <!-- Library packages (src/). -->
+  <PropertyGroup Condition="$(MSBuildProjectDirectory.Contains('/src/')) Or $(MSBuildProjectDirectory.Contains('\src\'))">
+    <TargetFrameworks>net8.0;netstandard2.0</TargetFrameworks>
+    <Version>$(CorraSdkVersion)</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>$(CorraSdkVersion).0</FileVersion>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsPackable>true</IsPackable>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://corra.timefiber.co/sdk-for-net</PackageProjectUrl>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>corra timefiber sdk corra-intelligence corra-data-warehouse corra-dbaas file-drop</PackageTags>
+    <PackageReleaseNotes>See https://docs.corra.timefiber.co/sdk-for-net/latest/developer-guide/release-notes.html</PackageReleaseNotes>
+    <!-- SourceLink (built into the .NET 8 SDK, GitHub provider included): map PDBs to the source commit;
+         the nuspec <repository> carries the URL and commit; symbols as .snupkg. -->
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <!-- CI builds (GitHub Actions sets both) normalise source paths so the packages are reproducible. -->
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true' Or '$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <!-- Strong naming is optional (AWS signs; .NET 5+ ignores it). Set CorraSignAssembly=true with a key file to sign. -->
+    <SignAssembly Condition="'$(CorraSignAssembly)' == 'true'">true</SignAssembly>
+    <AssemblyOriginatorKeyFile Condition="'$(CorraSignAssembly)' == 'true'">$(MSBuildThisFileDirectory)corra.snk</AssemblyOriginatorKeyFile>
+    <!-- 1591: generated members from the contracts all carry docs; keep the check on. -->
+    <NoWarn>$(NoWarn);NU5104</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(IsPackable)' == 'true'">
+    <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" />
+    <None Include="$(MSBuildThisFileDirectory)LICENSE" Pack="true" PackagePath="\" />
+    <None Include="$(MSBuildThisFileDirectory)NOTICE" Pack="true" PackagePath="\" />
+    <None Include="$(MSBuildThisFileDirectory)assets/icon.png" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>
