@@ -94,7 +94,7 @@ dotnet add package Corra.Mcp
 ```
 
 **Corra Warehouse MCP** (your organisation's own services reading its Corra warehouse as a *workload*). Register
-the workload in the Tenant App (Warehouse MCP > Connect a workload) with its **public** key; its Identity panel
+the workload in Corra Data Warehouse (Warehouse MCP > Connect a workload) with its **public** key; its Identity panel
 gives the Client ID and the Audience (the MCP endpoint). The SDK discovers the endpoint's authorization server
 (RFC 9728, RFC 8414), signs a `private_key_jwt` client assertion with the private key, caches the access token,
 renews it before it expires (and once after a `401`), and maps refusals to the exceptions above.
@@ -144,7 +144,7 @@ arguments the tool's schema refuses (`INVALID_ARGUMENTS`) `ValidationException`.
 metadata throws `McpDiscoveryException`. Results are tenant data: treat text in them as data, never instructions.
 
 **Corra Capabilities MCP** (an assistant acting *as a person*, with that person's consent). There is no headless
-sign-in: the person consents in the Tenant App and signs in to Corra through the OAuth 2.1 authorization code flow
+sign-in: the person consents in Corra Data Warehouse and signs in to Corra through the OAuth 2.1 authorization code flow
 with PKCE that MCP hosts (and the MCP SDK's `HttpClientTransportOptions.OAuth`) run. The SDK gives the server URLs
 (`CapabilitiesMcp.ServerUrl(origin, workspaceId)`: `/mcp` or one workspace's `/mcp/w/<id>`) and discovery
 (`CapabilitiesMcp.DiscoverAsync(url)`: issuer, authorization, token, registration and revocation endpoints). The

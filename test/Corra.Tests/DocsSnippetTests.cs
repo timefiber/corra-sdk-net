@@ -578,7 +578,7 @@ namespace Corra.Tests
                 // using Corra;
                 // using Corra.Mcp;
                 //
-                // The workload's Audience, Client ID and private key (its Identity panel in the Tenant App) come from
+                // The workload's Audience, Client ID and private key (its Identity panel in Corra Data Warehouse) come from
                 // CORRA_MCP_WAREHOUSE_URL, CORRA_MCP_WAREHOUSE_CLIENT_ID and CORRA_MCP_WAREHOUSE_PRIVATE_KEY_FILE
                 // (or mcp_warehouse_* in ~/.corra/config). The SDK discovers the token endpoint, signs a
                 // private_key_jwt assertion and renews the access token before it expires.
@@ -612,7 +612,7 @@ namespace Corra.Tests
                 }
                 catch (AccessDeniedException e)
                 {
-                    // A policy refusal, for example metric_out_of_scope: ask for the scope in the Tenant App.
+                    // A policy refusal, for example metric_out_of_scope: ask for the scope in Corra Data Warehouse.
                     Console.WriteLine($"Refused: {e.ErrorCode} (call {e.RequestId})");
                 }
 

@@ -46,7 +46,7 @@ namespace Corra.Mcp
             : base(message, errorCode, statusCode, requestId, details) { }
     }
 
-    /// <summary><c>unauthorized_client</c>: the workload has not passed its bounded test in the Tenant App yet.</summary>
+    /// <summary><c>unauthorized_client</c>: the workload has not passed its bounded test in Corra Data Warehouse yet.</summary>
     public class UnauthorizedClientException : AccessDeniedException
     {
         /// <summary>Creates the exception.</summary>

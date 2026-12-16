@@ -37,7 +37,7 @@ namespace Corra.Mcp
 
     /// <summary>
     /// Helpers for the Corra Capabilities MCP, where an approved assistant acts AS A PERSON in one Corra workspace with that
-    /// person's consent. There is no headless sign-in: the person consents in the Tenant App and signs in to Corra, through
+    /// person's consent. There is no headless sign-in: the person consents in Corra Data Warehouse and signs in to Corra, through
     /// the OAuth 2.1 authorization code flow with PKCE that MCP hosts (and the official MCP SDK's
     /// <c>HttpClientTransportOptions.OAuth</c>) run. The SDK helps with the server URLs and discovery; the integrator reference
     /// is tf-corra-capabilities-mcp <c>docs/REFERENCE.md</c>. Workloads that act as themselves use the Warehouse MCP

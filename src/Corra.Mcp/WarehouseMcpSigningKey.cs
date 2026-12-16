@@ -204,6 +204,6 @@ namespace Corra.Mcp
 
         private static CorraClientException Ed25519NotSupported() => new CorraClientException(
             "The Corra SDK for .NET does not sign with Ed25519 (the .NET base library has no Ed25519). Register a P-256 (ES256) " +
-            "or RSA (RS256/PS256) public key for this workload in the Tenant App (Warehouse MCP > Manage > Rotate).");
+            "or RSA (RS256/PS256) public key for this workload in Corra Data Warehouse (Warehouse MCP > Manage > Rotate).");
     }
 }

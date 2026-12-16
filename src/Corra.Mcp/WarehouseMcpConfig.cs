@@ -14,7 +14,7 @@ namespace Corra.Mcp
     /// <c>CORRA_MCP_WAREHOUSE_CLIENT_CERT_FILE</c>, <c>CORRA_MCP_WAREHOUSE_CLIENT_CERT_KEY_FILE</c>); the same key in lower case
     /// without <c>CORRA_</c> in the profile of <c>~/.corra/config</c> (for example <c>mcp_warehouse_url</c>). The CA bundle and
     /// timeouts are the SDK's usual <c>CORRA_CA_BUNDLE</c>, <c>CORRA_CONNECT_TIMEOUT</c> and <c>CORRA_READ_TIMEOUT</c>.
-    /// The three values a workload needs are on its <b>Identity</b> panel in the Tenant App (Warehouse MCP).
+    /// The three values a workload needs are on its <b>Identity</b> panel in Corra Data Warehouse (Warehouse MCP).
     /// </summary>
     public sealed class WarehouseMcpConfig
     {
@@ -156,7 +156,7 @@ namespace Corra.Mcp
             {
                 throw new CorraClientException(
                     "No Warehouse MCP endpoint: set ServiceURL, the CORRA_MCP_WAREHOUSE_URL environment variable, or " +
-                    "'mcp_warehouse_url' in ~/.corra/config. It is the workload's Audience on its Identity panel in the Tenant App.");
+                    "'mcp_warehouse_url' in ~/.corra/config. It is the workload's Audience on its Identity panel in Corra Data Warehouse.");
             }
             if (!Uri.TryCreate(url!.Trim(), UriKind.Absolute, out var uri) || (uri.Scheme != "https" && uri.Scheme != "http"))
             {
