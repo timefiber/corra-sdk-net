@@ -277,7 +277,9 @@ namespace Corra.Tests
                          "CORRA_ENDPOINT_URL_ACCOUNT", "CORRA_ENDPOINT_URL", "CORRA_MAX_ATTEMPTS", "CORRA_RETRY_MODE",
                          "CORRA_READ_TIMEOUT", "CORRA_CONNECT_TIMEOUT", "CORRA_CA_BUNDLE", "CORRA_ORGANISATION_ID",
                          "CORRA_ENABLE_PLANNED_OPERATIONS", "HTTPS_PROXY", "https_proxy", "NO_PROXY", "no_proxy",
-                         "CORRA_HOME", "CORRA_UPLOAD_STATE_DIR" })
+                         "CORRA_HOME", "CORRA_UPLOAD_STATE_DIR", "CORRA_MCP_WAREHOUSE_URL", "CORRA_MCP_WAREHOUSE_CLIENT_ID",
+                         "CORRA_MCP_WAREHOUSE_PRIVATE_KEY_FILE", "CORRA_MCP_WAREHOUSE_SIGNING_ALGORITHM", "CORRA_MCP_WAREHOUSE_SCOPE",
+                         "CORRA_MCP_WAREHOUSE_CLIENT_CERT_FILE", "CORRA_MCP_WAREHOUSE_CLIENT_CERT_KEY_FILE", "CORRA_MCP_CAPABILITIES_URL" })
             {
                 _env[v] = Environment.GetEnvironmentVariable(v);
                 Environment.SetEnvironmentVariable(v, null);

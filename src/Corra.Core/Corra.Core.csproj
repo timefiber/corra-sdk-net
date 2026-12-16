@@ -17,6 +17,7 @@
     <InternalsVisibleTo Include="Corra.DataWarehouse" />
     <InternalsVisibleTo Include="Corra.DBaaS" />
     <InternalsVisibleTo Include="Corra.Extensions.NETCore.Setup" />
+    <InternalsVisibleTo Include="Corra.Mcp" />
     <InternalsVisibleTo Include="Corra.Tests" />
   </ItemGroup>
 </Project>

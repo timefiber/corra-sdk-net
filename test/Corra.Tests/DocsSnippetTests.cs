@@ -14,6 +14,7 @@ using Corra.DBaaS;
 using Corra.DBaaS.Model;
 using Corra.Intelligence;
 using Corra.Intelligence.Model;
+using Corra.Mcp;
 using Microsoft.Extensions.Logging;
 using Xunit;
 using Environment = System.Environment;
@@ -552,6 +553,80 @@ namespace Corra.Tests
             revealed = password.Reveal();
             Assert.Equal(_fake.Products.DatabasePassword, revealed);
             Assert.Equal("****", password.ToString());
+        }
+
+        [Fact]
+        public async Task Mcp_warehouse_example_runs()
+        {
+            // The workload's settings as the example expects them: environment variables (here a P-256 key file).
+            using var registered = System.Security.Cryptography.ECDsa.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256);
+            var keyFile = Path.Combine(TempDir, "workload-key.pem");
+            File.WriteAllText(keyFile, registered.ExportPkcs8PrivateKeyPem());
+            Environment.SetEnvironmentVariable("CORRA_MCP_WAREHOUSE_URL", FakeWarehouseMcp.McpUrl);
+            Environment.SetEnvironmentVariable("CORRA_MCP_WAREHOUSE_CLIENT_ID", FakeWarehouseMcp.ClientId);
+            Environment.SetEnvironmentVariable("CORRA_MCP_WAREHOUSE_PRIVATE_KEY_FILE", keyFile);
+            var fake = new FakeWarehouseMcp(registered) { JobPolls = 1 };
+            Corra.Mcp.CorraWarehouseMcpClient.Delay = (d, ct) => Task.CompletedTask;
+            var output = new StringWriter();
+            var stdout = Console.Out;
+            Console.SetOut(output);
+            try
+            {
+                await using var warehouse = await CorraWarehouseMcpClient.ConnectAsync(new WarehouseMcpConfig { HttpMessageHandler = fake });
+
+                // snippet: mcp-warehouse-net
+                // using Corra;
+                // using Corra.Mcp;
+                //
+                // The workload's Audience, Client ID and private key (its Identity panel in the Tenant App) come from
+                // CORRA_MCP_WAREHOUSE_URL, CORRA_MCP_WAREHOUSE_CLIENT_ID and CORRA_MCP_WAREHOUSE_PRIVATE_KEY_FILE
+                // (or mcp_warehouse_* in ~/.corra/config). The SDK discovers the token endpoint, signs a
+                // private_key_jwt assertion and renews the access token before it expires.
+                // await using var warehouse = await CorraWarehouseMcpClient.ConnectAsync();
+
+                var datasets = await warehouse.ListDatasetsAsync();
+                foreach (var dataset in datasets.GetProperty("datasets").EnumerateArray())
+                {
+                    Console.WriteLine($"{dataset.GetProperty("name")} ({dataset.GetProperty("access")})");
+                }
+
+                try
+                {
+                    // A long query answers with a job: QueryMetricAsync waits for it.
+                    var result = await warehouse.QueryMetricAsync(new QueryMetricRequest
+                    {
+                        MetricId = "loan_disbursements",
+                        Start = new DateTime(2026, 1, 1),
+                        End = new DateTime(2026, 11, 30),
+                        Grain = "month",
+                    });
+                    foreach (var row in result.GetProperty("rows").EnumerateArray())
+                    {
+                        Console.WriteLine($"{row[0]}: {row[1]} {result.GetProperty("unit")}");
+                    }
+                }
+                catch (ThrottlingException e)
+                {
+                    // budget_reached: the workload's calls per day are used up.
+                    Console.WriteLine($"Budget reached: {e.Details?.GetProperty("budget_resets_at")}");
+                }
+                catch (AccessDeniedException e)
+                {
+                    // A policy refusal, for example metric_out_of_scope: ask for the scope in the Tenant App.
+                    Console.WriteLine($"Refused: {e.ErrorCode} (call {e.RequestId})");
+                }
+
+                // To let an agent choose the tools, give it warehouse.McpClient (the official MCP C# SDK client).
+                // end-snippet
+            }
+            finally
+            {
+                Console.SetOut(stdout);
+            }
+            var text = output.ToString();
+            Assert.Contains("serving.loan_book (metric_only)", text);
+            Assert.Contains("2026-11-01: 912804117.50 NGN", text);
+            Assert.Single(fake.TokenRequests);
         }
 
         internal static string RepoRoot()

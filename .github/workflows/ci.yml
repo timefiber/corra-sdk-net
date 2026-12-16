@@ -73,7 +73,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for id in Corra.Core Corra.Intelligence Corra.DataWarehouse Corra.DBaaS Corra.Extensions.NETCore.Setup; do
+          for id in Corra.Core Corra.Intelligence Corra.DataWarehouse Corra.DBaaS Corra.Extensions.NETCore.Setup Corra.Mcp; do
             nupkg=$(ls artifacts/$id.[0-9]*.nupkg)
             ls artifacts/$id.[0-9]*.snupkg >/dev/null
             nuspec=$(unzip -p "$nupkg" "$id.nuspec")

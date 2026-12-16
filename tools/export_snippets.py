@@ -6,7 +6,7 @@
 
 Examples live in test/Corra.Tests/DocsSnippetTests.cs between "// snippet: <name>" (or
 "snippet-resume: <name>") and "end-snippet" lines, so they compile against the SDK and run in its
-tests. Lines "// using …;", "// using var … = new …;" and "// .AddX()" are shown uncommented (the test
+tests. Lines "// using …;", "// using var … = new …;", "// await using var … = await X.ConnectAsync();" and "// .AddX()" are shown uncommented (the test
 gives the client a test HTTP handler instead). Every example runs in the test suite against the in-memory
 Corra (test/Corra.Tests/InMemoryProducts.cs); tools/snippets_static/*.cs, if any, are copied as they are.
 The region "ng" becomes the docs' {{ cfg.default_region }}.
@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "test" / "Corra.Tests" / "DocsSnippetTests.cs"
 START = re.compile(r"(?://|/\*)\s*snippet(?:-resume)?:\s*([a-z0-9-]+)")
-UNCOMMENT = re.compile(r"^(\s*)// ((?:using [^()]*;)|(?:using var \w+ = new \w+\(\);)|(?:\.\w+\(\)))\s*$")
+UNCOMMENT = re.compile(r"^(\s*)// ((?:using [^()]*;)|(?:using var \w+ = new \w+\(\);)|(?:await using var \w+ = await [\w.]+\(\);)|(?:\.\w+\(\)))\s*$")
 
 
 def extract() -> dict:

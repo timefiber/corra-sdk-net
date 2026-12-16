@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Corra.Mcp</AssemblyName>
+    <RootNamespace>Corra.Mcp</RootNamespace>
+    <PackageId>Corra.Mcp</PackageId>
+    <Description>Connect AI agents to Corra's MCP servers with the official MCP C# SDK: Corra Warehouse MCP workload sign-in (OAuth client credentials with private_key_jwt or mTLS, endpoint discovery, cached tokens), typed tool calls, errors mapped to the Corra SDK's exceptions, and Corra Capabilities MCP discovery helpers.</Description>
+    <PackageTags>$(PackageTags) mcp model-context-protocol ai-agents</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Corra.Core/Corra.Core.csproj" />
+    <!-- The official MCP C# SDK (client and transports; no ASP.NET Core). -->
+    <PackageReference Include="ModelContextProtocol.Core" Version="2.4.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Corra.Tests" />
+  </ItemGroup>
+</Project>

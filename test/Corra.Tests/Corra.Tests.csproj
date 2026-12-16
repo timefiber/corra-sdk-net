@@ -24,5 +24,6 @@
     <ProjectReference Include="../../src/Corra.DataWarehouse/Corra.DataWarehouse.csproj" />
     <ProjectReference Include="../../src/Corra.DBaaS/Corra.DBaaS.csproj" />
     <ProjectReference Include="../../src/Corra.Extensions.NETCore.Setup/Corra.Extensions.NETCore.Setup.csproj" />
+    <ProjectReference Include="../../src/Corra.Mcp/Corra.Mcp.csproj" />
   </ItemGroup>
 </Project>

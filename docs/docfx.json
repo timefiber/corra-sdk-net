@@ -9,7 +9,8 @@
             "Corra.Intelligence/Corra.Intelligence.csproj",
             "Corra.DataWarehouse/Corra.DataWarehouse.csproj",
             "Corra.DBaaS/Corra.DBaaS.csproj",
-            "Corra.Extensions.NETCore.Setup/Corra.Extensions.NETCore.Setup.csproj"
+            "Corra.Extensions.NETCore.Setup/Corra.Extensions.NETCore.Setup.csproj",
+            "Corra.Mcp/Corra.Mcp.csproj"
           ]
         }
       ],
