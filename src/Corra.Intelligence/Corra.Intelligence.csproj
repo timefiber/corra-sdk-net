@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Corra.Intelligence</AssemblyName>
+    <RootNamespace>Corra.Intelligence</RootNamespace>
+    <PackageId>Corra.Intelligence</PackageId>
+    <Description>Corra Intelligence: ask the Insights Agent, start analyses and read findings, dashboards, charts, forecasts, segments and scheduled analyses. Part of the Corra SDK for .NET.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Corra.Core/Corra.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Corra.Tests" />
+  </ItemGroup>
+</Project>

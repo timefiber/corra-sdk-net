@@ -1,0 +1,13 @@
+bin/
+obj/
+artifacts/
+*.user
+.vs/
+.idea/
+TestResults/
+docs/_site/
+docs/api/*.yml
+docs/api/.manifest
+.config/dotnet-tools.json.bak
+*.snk
+__pycache__/
