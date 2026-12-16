@@ -5,7 +5,7 @@ Semantic Versioning (all packages share one version).
 
 ## [Unreleased]
 
-## [1.0.0] - unreleased
+## [1.0.0] - 2026-12-16
 
 First release of `Corra.Core`, `Corra.Intelligence`, `Corra.DataWarehouse`, `Corra.DBaaS` and
 `Corra.Extensions.NETCore.Setup`, plus the optional `Corra.Mcp` (net8.0 and netstandard2.0; SourceLink, deterministic builds, `.snupkg`
