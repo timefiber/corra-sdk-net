@@ -1,7 +1,7 @@
 # Releasing the Corra SDK for .NET
 
-All five packages (`Corra.Core`, `Corra.Intelligence`, `Corra.DataWarehouse`, `Corra.DBaaS`,
-`Corra.Extensions.NETCore.Setup`) share one version and are released together from
+All six packages (`Corra.Core`, `Corra.Intelligence`, `Corra.DataWarehouse`, `Corra.DBaaS`,
+`Corra.Extensions.NETCore.Setup`, `Corra.Mcp`) share one version and are released together from
 https://github.com/timefiber/corra-sdk-net (the URL lives in `CorraRepositoryUrl` in `Directory.Build.props`).
 
 ## One-time setup (owner)

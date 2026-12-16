@@ -8,7 +8,7 @@ Semantic Versioning (all packages share one version).
 ## [1.0.0] - unreleased
 
 First release of `Corra.Core`, `Corra.Intelligence`, `Corra.DataWarehouse`, `Corra.DBaaS` and
-`Corra.Extensions.NETCore.Setup` (net8.0 and netstandard2.0; SourceLink, deterministic builds, `.snupkg`
+`Corra.Extensions.NETCore.Setup`, plus the optional `Corra.Mcp` (net8.0 and netstandard2.0; SourceLink, deterministic builds, `.snupkg`
 symbols). Set the date when the release tag is pushed (see RELEASING.md).
 
 ### Added
@@ -36,6 +36,22 @@ symbols). Set the date when the release tag is pushed (see RELEASING.md).
   `x-corra-waiters`; 202 answers on `Accepted`; `DeliverDatabaseUserCredentialPasswordAsync` (sealed delivery:
   P-256 ECDH-ES+A256KW, A256GCM, `corra_bind` checked; .NET 8 only).
 - `Corra.Extensions.NETCore.Setup`: `GetCorraOptions()` from `IConfiguration`, `AddCorraService<T>()`.
+- `Corra.Mcp` (new, optional package; depends on the official MCP C# SDK `ModelContextProtocol.Core` 2.4.1, nothing
+  else changes): connect AI agents to Corra's MCP servers. `CorraWarehouseMcpClient.ConnectAsync()` signs a Corra
+  Warehouse MCP workload in with OAuth client credentials (`private_key_jwt`, ES256/RS256/PS256, or the client
+  certificate alone where mTLS is offered) at the token endpoint found by discovery (RFC 9728 protected-resource and
+  RFC 8414 authorization-server metadata, each checked), caches the access token and renews it at min(60 s, half its
+  life) single-flight, and renews once more and retries after a `401` (`WarehouseMcpAuthHandler`, usable with your
+  own `HttpClientTransport`: `CreateTransport()`). Typed methods per tool (`ListDatasetsAsync`, `FindMetricsAsync`,
+  `GetMetricDefinitionAsync`, `QueryMetricAsync` with job polling, `GetQueryJobAsync`, `CancelQueryJobAsync`,
+  `RunValidatedSqlAsync`); `WarehouseMcpCatalog` (tool, argument, resource and prompt names) generated from the
+  server's `contracts/mcp-tools.json` (copy and sha256 in `generator/contracts/SOURCES.md`). Token errors and refused
+  or failed tool calls throw the SDK's exception categories (`InvalidClientException`, `UnauthorizedClientException`,
+  `TemporarilyUnavailableException`…; a deny `reason` or failure `code` as `ErrorCode`). Settings from code,
+  `CORRA_MCP_WAREHOUSE_*` / `CORRA_MCP_CAPABILITIES_URL`, or `mcp_*` keys in `~/.corra/config`.
+  `CapabilitiesMcp`: Corra Capabilities MCP server URLs and discovery (the person consents in a browser; no
+  headless sign-in). Ed25519 workload keys are not supported in .NET (no Ed25519 in the base library): register a
+  P-256 or RSA key.
 
 ### Changed
 

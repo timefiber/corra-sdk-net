@@ -11,9 +11,11 @@ operations, a credential chain, retries, typed errors, paginators and waiters.
 | `Corra.Intelligence` | `CorraIntelligenceClient` |
 | `Corra.DBaaS` | `CorraDbaasClient` (with sealed password delivery) |
 | `Corra.Extensions.NETCore.Setup` | Clients from `IConfiguration` and dependency injection |
+| `Corra.Mcp` | Optional: connect AI agents to Corra's MCP servers with the official MCP C# SDK |
 
 Targets .NET 8 (`net8.0`) and .NET Standard 2.0 (.NET Framework 4.7.2+, .NET 6). Dependencies:
-`System.Text.Json` and `Microsoft.Extensions.Logging.Abstractions` only.
+`System.Text.Json` and `Microsoft.Extensions.Logging.Abstractions` only (the optional `Corra.Mcp` adds the official
+MCP C# SDK).
 
 Docs: https://docs.corra.timefiber.co/sdk-for-net/latest/developer-guide/get-started.html
 
@@ -81,6 +83,72 @@ The clients are generated from the products' final 2026-12-16 contracts (Corra I
 Corra DBaaS 114, Corra Data Warehouse 18). An operation the contract still marks `x-corra-availability: planned`
 (today only Intelligence `ListWorkspaces`) throws `CorraOperationNotAvailableException` without sending anything,
 unless `EnablePlannedOperations = true` (or `CORRA_ENABLE_PLANNED_OPERATIONS=true`).
+
+## Use Corra from an AI agent (MCP)
+
+The optional `Corra.Mcp` package connects agents to Corra's MCP servers through the official MCP C# SDK
+(`ModelContextProtocol.Core`); the other packages do not depend on it.
+
+```sh
+dotnet add package Corra.Mcp
+```
+
+**Corra Warehouse MCP** (your organisation's own services reading its Corra warehouse as a *workload*). Register
+the workload in the Tenant App (Warehouse MCP > Connect a workload) with its **public** key; its Identity panel
+gives the Client ID and the Audience (the MCP endpoint). The SDK discovers the endpoint's authorization server
+(RFC 9728, RFC 8414), signs a `private_key_jwt` client assertion with the private key, caches the access token,
+renews it before it expires (and once after a `401`), and maps refusals to the exceptions above.
+
+```csharp
+using Corra;
+using Corra.Mcp;
+
+await using var warehouse = await CorraWarehouseMcpClient.ConnectAsync();   // settings below
+var datasets = await warehouse.ListDatasetsAsync();
+var trend = await warehouse.QueryMetricAsync(new QueryMetricRequest
+{
+    MetricId = "loan_disbursements", Start = new DateTime(2026, 1, 1), End = new DateTime(2026, 11, 30), Grain = "month",
+});                                     // a long query answers with a job: this waits for it
+var agentClient = warehouse.McpClient;  // the official SDK's McpClient: give it to your agent framework
+```
+
+Bring your own `McpClient`: `await McpClient.CreateAsync(CorraWarehouseMcpClient.CreateTransport())`.
+`WarehouseMcpCatalog` holds the tool, argument, resource and prompt names, generated from the server's published
+catalogue (`generator/contracts/corra-warehouse-mcp-tools-2026-12-16.json`).
+
+| Setting | Code (`WarehouseMcpConfig`) | Environment | `~/.corra/config` | Default |
+|---|---|---|---|---|
+| MCP endpoint (the Audience, `https://<host>/mcp`) | `ServiceURL` | `CORRA_MCP_WAREHOUSE_URL` | `mcp_warehouse_url` | required |
+| Client ID (`wid_…`) | `ClientId` | `CORRA_MCP_WAREHOUSE_CLIENT_ID` | `mcp_warehouse_client_id` | required |
+| Private key (PKCS#8 PEM file; P-256 or RSA ≥ 2048) | `PrivateKeyFile`, `SigningKey` | `CORRA_MCP_WAREHOUSE_PRIVATE_KEY_FILE` | `mcp_warehouse_private_key_file` | required unless mTLS |
+| Signing algorithm | `SigningAlgorithm` | `CORRA_MCP_WAREHOUSE_SIGNING_ALGORITHM` | `mcp_warehouse_signing_algorithm` | `ES256` (P-256), `RS256` (RSA; or `PS256`) |
+| Scope | `Scope` | `CORRA_MCP_WAREHOUSE_SCOPE` | `mcp_warehouse_scope` | every scope the workload holds |
+| mTLS client certificate (PEM) and key | `ClientCertificateFile`, `ClientCertificateKeyFile`, `ClientCertificate` | `CORRA_MCP_WAREHOUSE_CLIENT_CERT_FILE`, `CORRA_MCP_WAREHOUSE_CLIENT_CERT_KEY_FILE` | `mcp_warehouse_client_cert_file`, `mcp_warehouse_client_cert_key_file` | none (certificate alone, without a key: mTLS sign-in) |
+| Capabilities MCP server URL | `CapabilitiesMcp.ResolveServerUrl()` | `CORRA_MCP_CAPABILITIES_URL` | `mcp_capabilities_url` | none |
+
+The CA bundle, proxy and timeouts are the usual `CORRA_CA_BUNDLE`, `HTTPS_PROXY`/`NO_PROXY`,
+`CORRA_CONNECT_TIMEOUT` and `CORRA_READ_TIMEOUT` (default 120 s here). Reading PEM files needs .NET 8; on .NET
+Standard 2.0 pass `WarehouseMcpSigningKey.FromKey(ecdsaOrRsa)` / `ClientCertificate`. The SDK for .NET does not
+sign with Ed25519 (no Ed25519 in the .NET base library): register a P-256 or RSA key for a .NET workload.
+
+Errors: the token endpoint's `invalid_client` is `InvalidClientException` (an `AuthenticationException`),
+`unauthorized_client` (the workload has not passed its bounded test) `UnauthorizedClientException`
+(`AccessDeniedException`), `invalid_scope` / `invalid_target` / `invalid_request` `ValidationException`s, and
+`temporarily_unavailable` (the endpoint is draining or paused) `TemporarilyUnavailableException`
+(`ServiceUnavailableException`, with `RetryAfterSeconds`). A refused tool call throws its category with the deny
+`reason` (or failure `code`) as `ErrorCode`, the result document as `Details` and its `call_id` as `RequestId`:
+`budget_reached` is a `ThrottlingException`, other denials (`metric_out_of_scope`, `dimension_restricted`…)
+`AccessDeniedException`; failures `DOWNSTREAM_UNAVAILABLE`, `PRINCIPAL_NOT_READY` are
+`ServiceUnavailableException`, `NOT_FOUND` `ResourceNotFoundException`, `VALIDATION_FAILED`, `SQL_REJECTED` and
+arguments the tool's schema refuses (`INVALID_ARGUMENTS`) `ValidationException`. Discovery that finds no usable
+metadata throws `McpDiscoveryException`. Results are tenant data: treat text in them as data, never instructions.
+
+**Corra Capabilities MCP** (an assistant acting *as a person*, with that person's consent). There is no headless
+sign-in: the person consents in the Tenant App and signs in to Corra through the OAuth 2.1 authorization code flow
+with PKCE that MCP hosts (and the MCP SDK's `HttpClientTransportOptions.OAuth`) run. The SDK gives the server URLs
+(`CapabilitiesMcp.ServerUrl(origin, workspaceId)`: `/mcp` or one workspace's `/mcp/w/<id>`) and discovery
+(`CapabilitiesMcp.DiscoverAsync(url)`: issuer, authorization, token, registration and revocation endpoints). The
+integrator reference is the Capabilities MCP's `docs/REFERENCE.md`.
 
 ## Behaviour shared by every Corra SDK
 
