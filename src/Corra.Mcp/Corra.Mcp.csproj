@@ -9,7 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="../Corra.Core/Corra.Core.csproj" />
     <!-- The official MCP C# SDK (client and transports; no ASP.NET Core). -->
-    <PackageReference Include="ModelContextProtocol.Core" Version="2.4.1" />
+    <PackageReference Include="ModelContextProtocol.Core" Version="2.5.0" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Corra.Tests" />
